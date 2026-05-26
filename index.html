@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#b45309" />
+    <title>Menu Facil</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main id="login-view" class="login-shell">
+      <section class="login-card">
+        <div>
+          <p class="eyebrow">Menu Facil</p>
+          <h1>Cardapio digital com pedidos por WhatsApp</h1>
+          <p class="muted">
+            Cadastre produtos, gere um link publico e receba pedidos com mensagem pronta.
+          </p>
+        </div>
+        <form id="login-form" class="stack">
+          <label>
+            E-mail
+            <input id="login-email" type="email" value="admin@menu.local" required />
+          </label>
+          <label>
+            Senha
+            <input id="login-password" type="password" value="admin123" required />
+          </label>
+          <button type="submit">Entrar</button>
+          <p id="login-error" class="form-error" role="alert"></p>
+        </form>
+      </section>
+    </main>
+
+    <main id="admin-view" class="app-shell is-hidden">
+      <aside class="sidebar">
+        <div>
+          <p class="eyebrow">Menu Facil</p>
+          <h2 id="business-title">Burger House</h2>
+        </div>
+        <nav class="nav-list" aria-label="Painel">
+          <button class="nav-button is-active" data-section="dashboard">Dashboard</button>
+          <button class="nav-button" data-section="products">Produtos</button>
+          <button class="nav-button" data-section="categories">Categorias</button>
+          <button class="nav-button" data-section="orders">Pedidos</button>
+          <button class="nav-button" data-section="settings">Link e QR</button>
+        </nav>
+        <button id="logout-button" class="ghost-button" type="button">Sair</button>
+      </aside>
+
+      <section class="content-shell">
+        <header class="topbar">
+          <div>
+            <p class="muted">Painel do cardapio</p>
+            <h1 id="section-title">Dashboard</h1>
+          </div>
+          <button id="open-public-button" type="button">Abrir cardapio</button>
+        </header>
+
+        <section id="dashboard-section" class="view-section">
+          <div class="metric-grid">
+            <article class="metric-card">
+              <span>Produtos ativos</span>
+              <strong id="metric-products">0</strong>
+            </article>
+            <article class="metric-card">
+              <span>Categorias</span>
+              <strong id="metric-categories">0</strong>
+            </article>
+            <article class="metric-card accent-amber">
+              <span>Pedidos recebidos</span>
+              <strong id="metric-orders">0</strong>
+            </article>
+            <article class="metric-card accent-green">
+              <span>Ticket medio</span>
+              <strong id="metric-ticket">R$ 0,00</strong>
+            </article>
+          </div>
+
+          <div class="dashboard-grid">
+            <section class="panel">
+              <div class="section-heading">
+                <h2>Produtos em destaque</h2>
+              </div>
+              <div id="featured-products" class="mini-list"></div>
+            </section>
+            <section class="panel">
+              <div class="section-heading">
+                <h2>Resumo por categoria</h2>
+              </div>
+              <div id="category-summary" class="mini-list"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="products-section" class="view-section is-hidden">
+          <div class="split-layout">
+            <form id="product-form" class="panel form-panel">
+              <div class="section-heading">
+                <h2>Novo produto</h2>
+              </div>
+              <label>
+                Nome
+                <input id="product-name" required />
+              </label>
+              <label>
+                Descricao
+                <textarea id="product-description" rows="3" required></textarea>
+              </label>
+              <label>
+                Categoria
+                <select id="product-category" required></select>
+              </label>
+              <div class="form-row">
+                <label>
+                  Preco
+                  <input id="product-price" type="number" min="0" step="0.01" value="0.00" required />
+                </label>
+                <label>
+                  Tempo preparo
+                  <input id="product-prep" type="number" min="5" step="5" value="20" required />
+                </label>
+              </div>
+              <label>
+                URL da imagem
+                <input id="product-image" placeholder="https://..." />
+              </label>
+              <button type="submit">Salvar produto</button>
+            </form>
+
+            <section class="panel table-panel">
+              <div class="section-heading">
+                <h2>Produtos</h2>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Produto</th>
+                      <th>Categoria</th>
+                      <th>Preco</th>
+                      <th>Status</th>
+                      <th>Acoes</th>
+                    </tr>
+                  </thead>
+                  <tbody id="products-table"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section id="categories-section" class="view-section is-hidden">
+          <div class="split-layout">
+            <form id="category-form" class="panel form-panel">
+              <div class="section-heading">
+                <h2>Nova categoria</h2>
+              </div>
+              <label>
+                Nome
+                <input id="category-name" required />
+              </label>
+              <label>
+                Descricao curta
+                <input id="category-description" required />
+              </label>
+              <button type="submit">Salvar categoria</button>
+            </form>
+
+            <section class="panel">
+              <div class="section-heading">
+                <h2>Categorias</h2>
+              </div>
+              <div id="categories-list" class="mini-list"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="orders-section" class="view-section is-hidden">
+          <section class="panel table-panel">
+            <div class="section-heading">
+              <h2>Pedidos recebidos</h2>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Cliente</th>
+                    <th>Tipo</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th>Contato</th>
+                  </tr>
+                </thead>
+                <tbody id="orders-table"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <section id="settings-section" class="view-section is-hidden">
+          <div class="settings-grid">
+            <form id="business-form" class="panel form-panel">
+              <div class="section-heading">
+                <h2>Dados do restaurante</h2>
+              </div>
+              <label>
+                Nome
+                <input id="business-name" required />
+              </label>
+              <label>
+                Slug do link
+                <input id="business-slug" required />
+              </label>
+              <label>
+                WhatsApp de pedidos
+                <input id="business-phone" inputmode="tel" required />
+              </label>
+              <label>
+                Endereco
+                <input id="business-address" required />
+              </label>
+              <div class="form-row">
+                <label>
+                  Abre
+                  <input id="business-open" type="time" required />
+                </label>
+                <label>
+                  Fecha
+                  <input id="business-close" type="time" required />
+                </label>
+              </div>
+              <button type="submit">Salvar dados</button>
+            </form>
+
+            <section class="panel share-panel">
+              <div class="section-heading">
+                <h2>Link e QR Code</h2>
+              </div>
+              <p class="muted">Use o QR Code nas mesas, balcao, embalagem ou redes sociais.</p>
+              <div id="public-link-box" class="link-box"></div>
+              <img id="qr-code" class="qr-code" alt="QR Code do cardapio" />
+              <button id="copy-public-link" type="button">Copiar link</button>
+            </section>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <main id="public-view" class="public-shell is-hidden">
+      <header class="public-header">
+        <button id="back-to-admin" class="ghost-button" type="button">Voltar ao painel</button>
+        <div>
+          <p class="eyebrow">Cardapio digital</p>
+          <h1 id="public-business-name">Burger House</h1>
+          <p id="public-business-address" class="muted"></p>
+        </div>
+      </header>
+
+      <section class="menu-layout">
+        <aside class="panel category-filter">
+          <h2>Categorias</h2>
+          <div id="public-category-buttons" class="filter-list"></div>
+        </aside>
+
+        <section class="menu-content">
+          <div id="public-products" class="product-grid"></div>
+        </section>
+
+        <aside class="panel cart-panel">
+          <div class="section-heading">
+            <h2>Pedido</h2>
+            <button id="clear-cart" class="ghost-button small-button" type="button">Limpar</button>
+          </div>
+          <div id="cart-items" class="cart-items"></div>
+          <div class="cart-total">
+            <span>Total</span>
+            <strong id="cart-total">R$ 0,00</strong>
+          </div>
+          <form id="checkout-form" class="stack">
+            <label>
+              Nome
+              <input id="customer-name" required />
+            </label>
+            <label>
+              WhatsApp
+              <input id="customer-phone" inputmode="tel" placeholder="5511999999999" required />
+            </label>
+            <label>
+              Tipo
+              <select id="order-type">
+                <option value="Retirada">Retirada</option>
+                <option value="Entrega">Entrega</option>
+                <option value="Mesa">Mesa</option>
+              </select>
+            </label>
+            <label>
+              Observacao
+              <textarea id="order-note" rows="3" placeholder="Ex: sem cebola, mesa 4"></textarea>
+            </label>
+            <button id="send-order" type="submit">Enviar pelo WhatsApp</button>
+          </form>
+        </aside>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>

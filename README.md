@@ -1,0 +1,44 @@
+# Menu Facil
+
+Sistema web de cardapio digital para restaurantes, lanchonetes, hamburguerias, pizzarias, cafeterias e negocios de comida.
+
+## Funcionalidades
+
+- Login administrativo.
+- Cadastro do restaurante.
+- Cadastro de categorias.
+- Cadastro de produtos com preco, descricao, preparo e imagem.
+- Destaque de produtos.
+- Cardapio publico por link.
+- QR Code do cardapio.
+- Carrinho do cliente.
+- Finalizacao de pedido pelo WhatsApp.
+- Registro de pedidos no painel.
+- Persistencia local para demonstracao.
+
+## Como rodar
+
+```bash
+node server.js
+```
+
+Acesse:
+
+```text
+http://127.0.0.1:4181
+```
+
+Login de demonstracao:
+
+```text
+admin@menu.local
+admin123
+```
+
+## Proximas evolucoes
+
+- Trocar `localStorage` por banco de dados.
+- Criar pagina por restaurante com dominio proprio.
+- Adicionar controle de horario aberto/fechado.
+- Adicionar taxa de entrega por bairro.
+- Adicionar pagamentos e impressao de cozinha.
