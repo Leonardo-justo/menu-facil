@@ -21,7 +21,7 @@
         <form id="login-form" class="stack">
           <label>
             E-mail
-            <input id="login-email" type="email" value="admin@menu.local" required />
+            <input id="login-email" type="email" value="dono@menu.local" required />
           </label>
           <label>
             Senha
@@ -30,6 +30,89 @@
           <button type="submit">Entrar</button>
           <p id="login-error" class="form-error" role="alert"></p>
         </form>
+      </section>
+    </main>
+
+    <main id="platform-view" class="platform-shell is-hidden">
+      <aside class="sidebar">
+        <div>
+          <p class="eyebrow">Menu Facil</p>
+          <h2>Painel do dono</h2>
+        </div>
+        <nav class="nav-list" aria-label="Gestao da plataforma">
+          <button class="nav-button is-active" type="button">Visao geral</button>
+          <button id="open-client-panel" class="nav-button" type="button">Painel do cliente</button>
+        </nav>
+        <button id="platform-logout-button" class="ghost-button" type="button">Sair</button>
+      </aside>
+
+      <section class="content-shell">
+        <header class="topbar">
+          <div>
+            <p class="muted">Operacao comercial</p>
+            <h1>Visao da plataforma</h1>
+          </div>
+          <a id="platform-public-link" class="button-link" href="#" target="_blank" rel="noreferrer">Ver cardapio</a>
+        </header>
+
+        <section class="platform-hero">
+          <div>
+            <p class="eyebrow">Meta da semana</p>
+            <h2>Colocar 10 cardapios em demonstracao e fechar os primeiros restaurantes por assinatura.</h2>
+          </div>
+          <div class="platform-actions">
+            <a id="platform-whatsapp-pitch" class="button-link" href="#" target="_blank" rel="noreferrer">Enviar proposta</a>
+          </div>
+        </section>
+
+        <div class="metric-grid">
+          <article class="metric-card">
+            <span>Restaurantes ativos</span>
+            <strong id="owner-active-clients">0</strong>
+          </article>
+          <article class="metric-card">
+            <span>Pedidos no mes</span>
+            <strong id="owner-month-orders">0</strong>
+          </article>
+          <article class="metric-card accent-green">
+            <span>Receita mensal estimada</span>
+            <strong id="owner-mrr">R$ 0,00</strong>
+          </article>
+          <article class="metric-card accent-amber">
+            <span>Ticket sugerido</span>
+            <strong id="owner-ticket">R$ 59</strong>
+          </article>
+        </div>
+
+        <div class="dashboard-grid">
+          <section class="panel">
+            <div class="section-heading">
+              <h2>Clientes da plataforma</h2>
+            </div>
+            <div id="owner-client-list" class="mini-list"></div>
+          </section>
+          <section class="panel">
+            <div class="section-heading">
+              <h2>Proximas acoes</h2>
+            </div>
+            <div class="mini-list">
+              <article class="mini-item">
+                <div>
+                  <strong>Gerar QR de demonstracao</strong>
+                  <div class="muted">Mostrar cardapio, carrinho e pedido por WhatsApp na hora.</div>
+                </div>
+                <span class="status-pill">hoje</span>
+              </article>
+              <article class="mini-item">
+                <div>
+                  <strong>Oferta de implantacao</strong>
+                  <div class="muted">Cadastrar os 20 primeiros itens do cardapio como bonus.</div>
+                </div>
+                <span class="status-pill">venda</span>
+              </article>
+            </div>
+          </section>
+        </div>
       </section>
     </main>
 
@@ -293,6 +376,19 @@
                 <option value="Retirada">Retirada</option>
                 <option value="Entrega">Entrega</option>
                 <option value="Mesa">Mesa</option>
+              </select>
+            </label>
+            <label>
+              Endereco de entrega
+              <input id="customer-address" placeholder="Rua, numero, bairro, complemento" />
+            </label>
+            <label>
+              Forma de pagamento
+              <select id="payment-method">
+                <option value="Pix">Pix</option>
+                <option value="Cartao de credito">Cartao de credito</option>
+                <option value="Cartao de debito">Cartao de debito</option>
+                <option value="Dinheiro">Dinheiro</option>
               </select>
             </label>
             <label>

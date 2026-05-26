@@ -4,10 +4,10 @@ const CATEGORIES_KEY = "menu-facil-categories";
 const PRODUCTS_KEY = "menu-facil-products";
 const ORDERS_KEY = "menu-facil-orders";
 
-const credentials = {
-  email: "admin@menu.local",
-  password: "admin123",
-};
+const credentials = [
+  { email: "dono@menu.local", password: "admin123", role: "owner" },
+  { email: "admin@menu.local", password: "admin123", role: "client" },
+];
 
 const seedBusiness = {
   name: "Burger House",
@@ -66,12 +66,14 @@ const state = {
   products: loadValue(PRODUCTS_KEY, seedProducts),
   orders: loadValue(ORDERS_KEY, []),
   cart: [],
+  role: localStorage.getItem(SESSION_KEY) || "",
   section: "dashboard",
   selectedCategory: "all",
 };
 
 const views = {
   login: document.querySelector("#login-view"),
+  platform: document.querySelector("#platform-view"),
   admin: document.querySelector("#admin-view"),
   public: document.querySelector("#public-view"),
 };
@@ -80,21 +82,34 @@ document.querySelector("#login-form").addEventListener("submit", (event) => {
   event.preventDefault();
   const email = document.querySelector("#login-email").value.trim();
   const password = document.querySelector("#login-password").value;
+  const account = credentials.find((item) => item.email === email && item.password === password);
 
-  if (email !== credentials.email || password !== credentials.password) {
+  if (!account) {
     document.querySelector("#login-error").textContent = "E-mail ou senha invalidos.";
     return;
   }
 
-  localStorage.setItem(SESSION_KEY, "active");
+  state.role = account.role;
+  localStorage.setItem(SESSION_KEY, account.role);
   document.querySelector("#login-error").textContent = "";
-  showAdmin();
+  if (account.role === "owner") {
+    showPlatform();
+  } else {
+    showAdmin();
+  }
 });
 
 document.querySelector("#logout-button").addEventListener("click", () => {
   localStorage.removeItem(SESSION_KEY);
+  state.role = "";
   showLogin();
 });
+document.querySelector("#platform-logout-button").addEventListener("click", () => {
+  localStorage.removeItem(SESSION_KEY);
+  state.role = "";
+  showLogin();
+});
+document.querySelector("#open-client-panel").addEventListener("click", showAdmin);
 
 document.querySelectorAll(".nav-button").forEach((button) => {
   button.addEventListener("click", () => setSection(button.dataset.section));
@@ -161,12 +176,20 @@ document.querySelector("#checkout-form").addEventListener("submit", (event) => {
     window.alert("Adicione pelo menos um item ao pedido.");
     return;
   }
+  const orderType = document.querySelector("#order-type").value;
+  const address = document.querySelector("#customer-address").value.trim();
+  if (orderType === "Entrega" && !address) {
+    window.alert("Informe o endereco para entrega.");
+    return;
+  }
 
   const order = {
     id: createId(),
     customer: document.querySelector("#customer-name").value.trim(),
     phone: onlyDigits(document.querySelector("#customer-phone").value),
-    type: document.querySelector("#order-type").value,
+    type: orderType,
+    address,
+    paymentMethod: document.querySelector("#payment-method").value,
     note: document.querySelector("#order-note").value.trim(),
     items: structuredClone(state.cart),
     total: cartTotal(),
@@ -235,7 +258,9 @@ document.addEventListener("change", (event) => {
 
 if (location.hash.startsWith("#menu")) {
   showPublic();
-} else if (localStorage.getItem(SESSION_KEY) === "active") {
+} else if (localStorage.getItem(SESSION_KEY) === "owner") {
+  showPlatform();
+} else if (localStorage.getItem(SESSION_KEY) === "client") {
   showAdmin();
 } else {
   showLogin();
@@ -243,13 +268,24 @@ if (location.hash.startsWith("#menu")) {
 
 function showLogin() {
   views.login.classList.remove("is-hidden");
+  views.platform.classList.add("is-hidden");
   views.admin.classList.add("is-hidden");
   views.public.classList.add("is-hidden");
+}
+
+function showPlatform() {
+  history.replaceState(null, "", location.pathname);
+  views.login.classList.add("is-hidden");
+  views.platform.classList.remove("is-hidden");
+  views.admin.classList.add("is-hidden");
+  views.public.classList.add("is-hidden");
+  renderOwnerDashboard();
 }
 
 function showAdmin() {
   history.replaceState(null, "", location.pathname);
   views.login.classList.add("is-hidden");
+  views.platform.classList.add("is-hidden");
   views.admin.classList.remove("is-hidden");
   views.public.classList.add("is-hidden");
   render();
@@ -257,6 +293,7 @@ function showAdmin() {
 
 function showPublic() {
   views.login.classList.add("is-hidden");
+  views.platform.classList.add("is-hidden");
   views.admin.classList.add("is-hidden");
   views.public.classList.remove("is-hidden");
   renderPublicMenu();
@@ -294,6 +331,27 @@ function render() {
   renderOrders();
   renderSettings();
   setSection(state.section);
+}
+
+function renderOwnerDashboard() {
+  const month = new Date().toISOString().slice(0, 7);
+  const monthOrders = state.orders.filter((order) => order.createdAt?.startsWith(month));
+  const activeClients = 1;
+  const ticket = 59;
+  const mrr = activeClients * ticket;
+  const publicLink = publicUrl();
+  const pitch = `Ola, preparei um cardapio digital para ${state.business.name}. O cliente acessa por QR Code, monta o pedido e envia pelo WhatsApp: ${publicLink}`;
+
+  document.querySelector("#owner-active-clients").textContent = activeClients;
+  document.querySelector("#owner-month-orders").textContent = monthOrders.length;
+  document.querySelector("#owner-mrr").textContent = money(mrr);
+  document.querySelector("#platform-public-link").href = publicLink;
+  document.querySelector("#platform-whatsapp-pitch").href = whatsappLink(state.business.phone, pitch);
+  document.querySelector("#owner-client-list").innerHTML = miniItem(
+    state.business.name,
+    `${state.business.address} - ${state.products.length} produtos cadastrados`,
+    "ativo",
+  );
 }
 
 function renderSelects() {
@@ -383,7 +441,7 @@ function renderOrders() {
         <strong>${escapeHTML(order.customer)}</strong>
         <div class="muted">${new Date(order.createdAt).toLocaleString("pt-BR")}</div>
       </td>
-      <td>${escapeHTML(order.type)}</td>
+      <td>${escapeHTML(order.type)}<div class="muted">${escapeHTML(order.paymentMethod || "Pagamento nao informado")}</div></td>
       <td>${money(order.total)}</td>
       <td>
         <select data-action="status" data-id="${order.id}">
@@ -516,6 +574,8 @@ function orderMessage(order) {
     `Cliente: ${order.customer}`,
     `WhatsApp: ${order.phone}`,
     `Tipo: ${order.type}`,
+    `Pagamento: ${order.paymentMethod}`,
+    `Endereco: ${order.address || "Nao informado"}`,
     "",
     "Itens:",
     ...order.items.map((item) => `- ${item.quantity}x ${item.name} (${money(item.price * item.quantity)})`),

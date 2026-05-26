@@ -31,9 +31,14 @@ http://127.0.0.1:4181
 Login de demonstracao:
 
 ```text
+dono@menu.local
+admin123
+
 admin@menu.local
 admin123
 ```
+
+Use `dono@menu.local` para acessar o painel do dono da plataforma. Use `admin@menu.local` para acessar o painel do restaurante.
 
 ## Proximas evolucoes
 
