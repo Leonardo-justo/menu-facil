@@ -1,10 +1,20 @@
 # Menu Facil
 
-Sistema web de cardapio digital para restaurantes, lanchonetes, hamburguerias, pizzarias, cafeterias e negocios de comida.
+SaaS de cardapio digital para restaurantes, lanchonetes, hamburguerias, pizzarias, cafeterias e negocios de comida.
+
+## Stack
+
+- Next.js App Router
+- TypeScript
+- Tailwind CSS
+- Supabase-ready data layer
+- Deploy recomendado na Vercel
 
 ## Funcionalidades
 
-- Login administrativo.
+- Login demonstrativo por perfil.
+- Painel do dono da plataforma.
+- Painel do restaurante.
 - Cadastro do restaurante.
 - Cadastro de categorias.
 - Cadastro de produtos com preco, descricao, preparo e imagem.
@@ -13,13 +23,16 @@ Sistema web de cardapio digital para restaurantes, lanchonetes, hamburguerias, p
 - QR Code do cardapio.
 - Carrinho do cliente.
 - Finalizacao de pedido pelo WhatsApp.
+- Endereco de entrega e forma de pagamento.
 - Registro de pedidos no painel.
 - Persistencia local para demonstracao.
+- Schema inicial para Supabase em `supabase/schema.sql`.
 
 ## Como rodar
 
 ```bash
-node server.js
+npm install
+npm run dev
 ```
 
 Acesse:
@@ -39,6 +52,13 @@ admin123
 ```
 
 Use `dono@menu.local` para acessar o painel do dono da plataforma. Use `admin@menu.local` para acessar o painel do restaurante.
+
+## Rotas
+
+- `/` login.
+- `/admin` painel do dono da plataforma.
+- `/painel` painel do restaurante.
+- `/cardapio/burger-house` cardapio publico.
 
 ## Proximas evolucoes
 

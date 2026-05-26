@@ -1,7 +1,7 @@
 {
   "name": "Menu Facil",
   "short_name": "Menu",
-  "start_url": ".",
+  "start_url": "/",
   "display": "standalone",
   "background_color": "#f8f4ee",
   "theme_color": "#b45309",
